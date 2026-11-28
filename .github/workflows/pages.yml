@@ -32,6 +32,13 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Write custom domain CNAME
+        env:
+          CUSTOM_DOMAIN: monhiphop.de5.net
+        run: |
+          printf '%s\n' "$CUSTOM_DOMAIN" > public/CNAME
+          test "$(cat public/CNAME)" = "$CUSTOM_DOMAIN"
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
@@ -43,6 +50,11 @@ jobs:
           VITE_CLOUD: "true"
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Verify CNAME in Pages artifact
+        run: |
+          test -s dist/CNAME
+          grep -Fxq 'monhiphop.de5.net' dist/CNAME
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
